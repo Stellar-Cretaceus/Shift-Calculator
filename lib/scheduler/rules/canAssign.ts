@@ -57,7 +57,8 @@ import {
 } from './consecutive-double'
 
 import {
-  checkNightStreakRule,
+  checkShiftStreakRule,
+  type StreakRejectionReason,
 } from './night-streak'
 
 /**
@@ -74,7 +75,7 @@ export type AssignmentRejectionReason =
   | 'BLOCKED_BY_LOCKED_SHIFT'
   | 'DAILY_COMBINATION_VIOLATION'
   | 'SHIFT_SEQUENCE_VIOLATION'
-  | 'CONSECUTIVE_NIGHT_LIMIT'
+  | StreakRejectionReason
   | 'CONSECUTIVE_DOUBLE_SHIFT'
   | 'FATIGUE_REST_REQUIRED'
   | 'ROLE_SLOT_FULL'
@@ -150,6 +151,14 @@ export type AssignmentRuleContext = {
    * is Vacation, Special, Morning, etc.
    */
   categories: ShiftCategory[]
+
+    /**
+   * Disable whole-day locking when validating existing
+   * assignments rather than generating new ones.
+   *
+   * Defaults to true when omitted.
+   */
+  blockLockedDates?: boolean
 }
 
 
@@ -474,19 +483,29 @@ export function canAssign(
     const timeOfDay =
       targetCategory.timeOfDay as NormalTimeOfDay
 
+    
+    const blockWholeDay =
+      context.blockLockedDates !== false
+
     if (
       isBlockedByLockedShift(
         employee.id,
         requirement.date,
         timeOfDay,
-        context.existingShifts,
+
+        blockWholeDay
+          ? context.lockedShifts
+          : context.existingShifts,
+
         context.categories,
+        blockWholeDay,
       )
     ) {
       reasons.push(
         'BLOCKED_BY_LOCKED_SHIFT',
       )
     }
+
   }
 
   // =========================================================
@@ -585,15 +604,17 @@ if (
     )
   }
 
+  
   // -------------------------------------------------------
-  // Maximum consecutive Night days
+  // Consecutive shift limits
   //
-  // Night x3 ✅
-  // Night x4 ❌
+  // Night: maximum 2 consecutive days
+  // Noon: maximum 3 consecutive days
+  // Noon + Night: maximum 5 consecutive days
   // -------------------------------------------------------
 
-  const nightStreakCheck =
-    checkNightStreakRule(
+  const streakCheck =
+    checkShiftStreakRule(
       employee.id,
       requirement.date,
       proposedTimeOfDay,
@@ -601,14 +622,12 @@ if (
       context.categories,
     )
 
-
-  if (
-    !nightStreakCheck.allowed
-  ) {
+  if (!streakCheck.allowed) {
     reasons.push(
-      'CONSECUTIVE_NIGHT_LIMIT',
+      ...streakCheck.reasons,
     )
   }
+
 
   // -------------------------------------------------------
   // Consecutive double-shift rule

@@ -10,6 +10,10 @@ import { LocationsPanel } from '@/components/locations-panel'
 import { EmployeeTitlesPanel } from '@/components/employee-titles-panel'
 import { EmployeesPanel } from '@/components/employees-panel'
 import { RulesPanel } from '@/components/rules-panel'
+import {
+  useState,
+  useEffect,
+} from 'react'
 
 import type {
   Employee,
@@ -46,7 +50,53 @@ export function Dashboard({
 }) {
   const router = useRouter()
 
+  const [isWorkspacePending, setIsWorkspacePending] =
+  useState(false)
+
+  const [activeTab, setActiveTab] =
+    useState('calendar')
+
+  
+  useEffect(() => {
+
+    if (!isWorkspacePending) {
+      return
+    }
+
+
+    function handleBeforeUnload(
+      event: BeforeUnloadEvent,
+    ) {
+
+      event.preventDefault()
+
+      event.returnValue = ''
+
+    }
+
+
+    window.addEventListener(
+      'beforeunload',
+      handleBeforeUnload,
+    )
+
+
+    return () => {
+
+      window.removeEventListener(
+        'beforeunload',
+        handleBeforeUnload,
+      )
+
+    }
+
+  }, [isWorkspacePending])
+
+
   async function handleSignOut() {
+    if (isWorkspacePending) {
+      return
+    }
     await authClient.signOut()
     router.push('/sign-in')
     router.refresh()
@@ -72,7 +122,7 @@ export function Dashboard({
             <span className="hidden text-sm text-muted-foreground sm:inline">
               {userName}
             </span>
-            <Button variant="outline" size="sm" onClick={handleSignOut}>
+            <Button variant="outline" size="sm" onClick={handleSignOut} disabled={isWorkspacePending}> 
               <LogOut className="size-4" />
               <span className="hidden sm:inline">Sign out</span>
             </Button>
@@ -82,16 +132,27 @@ export function Dashboard({
 
       {/* 🌟 FIX: Keep main stretching edge-to-edge, but individually wrap the contents */}
       <main className="mx-auto w-full py-6">
-        <Tabs defaultValue="calendar" className="w-full">
+        <Tabs
+          value={activeTab}
+          onValueChange={value => {
+
+            if (isWorkspacePending) {
+              return
+            }
+
+            setActiveTab(value)
+          }}
+          className="w-full"
+        >
           
           {/* Wrap the Tabs inside a centered container */}
           <div className="mx-auto max-w-6xl px-4 md:px-8">
             <TabsList className="mb-6 flex h-auto flex-wrap justify-start gap-1">
               <TabsTrigger value="calendar" className="gap-1.5"><CalendarDays className="size-4" /> Calendar</TabsTrigger>
-              <TabsTrigger value="rules" className="gap-1.5"><Settings2 className="size-4" /> Shift Rules</TabsTrigger>
-              <TabsTrigger value="employees" className="gap-1.5"><Users className="size-4" /> Staff</TabsTrigger>
-              <TabsTrigger value="roles" className="gap-1.5"><Tags className="size-4" /> Employee Titles</TabsTrigger>
-              <TabsTrigger value="locations" className="gap-1.5"><MapPin className="size-4" /> Locations</TabsTrigger>
+              <TabsTrigger value="rules" className="gap-1.5" disabled={isWorkspacePending}><Settings2 className="size-4" /> Shift Rules</TabsTrigger>
+              <TabsTrigger value="employees" className="gap-1.5" disabled={isWorkspacePending}><Users className="size-4" /> Staff</TabsTrigger>
+              <TabsTrigger value="roles" className="gap-1.5" disabled={isWorkspacePending}><Tags className="size-4" /> Employee Titles</TabsTrigger>
+              <TabsTrigger value="locations" className="gap-1.5" disabled={isWorkspacePending}><MapPin className="size-4" /> Locations</TabsTrigger>
             </TabsList>
           </div>
 
@@ -108,6 +169,7 @@ export function Dashboard({
                 categories={categories}
                 hasTemplates={templates.length > 0}
                 holidays={holidays}
+                onWorkspacePendingChange={setIsWorkspacePending}
                 
               />
             </TabsContent>

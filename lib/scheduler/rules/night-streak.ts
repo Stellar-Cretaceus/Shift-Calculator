@@ -1,3 +1,4 @@
+
 import type {
   Shift,
   ShiftCategory,
@@ -8,67 +9,55 @@ import type {
 } from './daily-combination'
 
 
-/**
- * Four consecutive Night days are allowed.
- *
- * The fifth consecutive Night day is forbidden.
- */
-export const MAX_CONSECUTIVE_NIGHT_DAYS = 3
+export const MAX_CONSECUTIVE_NIGHT_DAYS = 2
+export const MAX_CONSECUTIVE_NOON_DAYS = 3
+export const MAX_CONSECUTIVE_LATE_DAYS = 5
+
+
+type StreakTimeOfDay = 'noon' | 'night'
+
+export type StreakRejectionReason =
+  | 'CONSECUTIVE_NIGHT_LIMIT'
+  | 'CONSECUTIVE_NOON_LIMIT'
+  | 'CONSECUTIVE_LATE_LIMIT'
 
 
 function addDays(
   date: string,
   amount: number,
 ): string {
+  const value = new Date(`${date}T00:00:00`)
 
-  const value =
-    new Date(`${date}T00:00:00`)
+  value.setDate(value.getDate() + amount)
 
-  value.setDate(
-    value.getDate() + amount,
-  )
+  const year = value.getFullYear()
 
+  const month = String(
+    value.getMonth() + 1,
+  ).padStart(2, '0')
 
-  const year =
-    value.getFullYear()
-
-  const month =
-    String(
-      value.getMonth() + 1,
-    ).padStart(2, '0')
-
-  const day =
-    String(
-      value.getDate(),
-    ).padStart(2, '0')
-
+  const day = String(
+    value.getDate(),
+  ).padStart(2, '0')
 
   return `${year}-${month}-${day}`
 }
 
 
 /**
- * Does this employee have ANY Night work on this date?
+ * Check whether an employee works any of the
+ * specified shift types on a particular date.
  *
- * We care about Night DAYS, not number of shifts.
- *
- * Example:
- *
- * Morning + Night
- *
- * still counts as:
- *
- * one Night day
+ * Both regular and classified special shifts count.
  */
-function hasNightOnDate(
+function hasMatchingShiftOnDate(
   employeeId: number,
   date: string,
   shifts: Shift[],
   categories: ShiftCategory[],
+  timeOfDays: StreakTimeOfDay[],
 ): boolean {
-
   return shifts.some(shift => {
-
     if (
       shift.employeeId !== employeeId ||
       shift.date !== date
@@ -76,152 +65,181 @@ function hasNightOnDate(
       return false
     }
 
-
-    const category =
-      categories.find(
-        category =>
-          category.id ===
-          shift.categoryId,
-      )
-
+    const category = categories.find(
+      category => category.id === shift.categoryId,
+    )
 
     if (!category) {
       return false
     }
 
-
-    /**
-     * Count normal Night work.
-     *
-     * Also count a Special shift if it is explicitly
-     * classified as Night.
-     */
     const isWorkingCategory =
       category.type === 'regular' ||
       category.type === 'special'
 
-
     return (
       isWorkingCategory &&
-      category.timeOfDay === 'night'
+      timeOfDays.some(
+        time => time === category.timeOfDay,
+      )
     )
   })
 }
 
 
 /**
- * Check a PROPOSED assignment.
+ * Count consecutive matching days around a proposed
+ * assignment.
  *
- * This scans both backward and forward because repair /
- * optimization may insert a Night in the middle of an
- * already-built schedule.
+ * Scan both backward and forward because repair
+ * and optimization may insert shifts between
+ * existing assignments.
  */
-export function checkNightStreakRule(
+function countConsecutiveDays(
   employeeId: number,
   proposedDate: string,
-  proposedTimeOfDay:
-    NormalTimeOfDay,
   shifts: Shift[],
   categories: ShiftCategory[],
-): {
-  allowed: boolean
-  consecutiveNightDays: number
-} {
+  timeOfDays: StreakTimeOfDay[],
+): number {
+  let consecutiveDays = 1
 
-  /**
-   * Morning / Noon cannot create a new Night streak.
-   */
-  if (
-    proposedTimeOfDay !== 'night'
-  ) {
-    return {
-      allowed: true,
-      consecutiveNightDays: 0,
+  for (const direction of [-1, 1]) {
+    let date = addDays(proposedDate, direction)
+
+    while (
+      hasMatchingShiftOnDate(
+        employeeId,
+        date,
+        shifts,
+        categories,
+        timeOfDays,
+      )
+    ) {
+      consecutiveDays++
+
+      date = addDays(date, direction)
     }
   }
 
-
-  let consecutiveNightDays = 1
-
-
-  // =========================================================
-  // Scan backward
-  // =========================================================
-
-  let previousDate =
-    addDays(
-      proposedDate,
-      -1,
-    )
+  return consecutiveDays
+}
 
 
-  while (
-    hasNightOnDate(
+/**
+ * Central consecutive shift checker.
+ *
+ * Night: maximum 2 days
+ * Noon: maximum 3 days
+ * Noon + Night: maximum 5 days
+ */
+export function checkShiftStreakRule(
+  employeeId: number,
+  proposedDate: string,
+  proposedTimeOfDay: NormalTimeOfDay,
+  shifts: Shift[],
+  categories: ShiftCategory[],
+) {
+  const reasons: StreakRejectionReason[] = []
+
+  let consecutiveNightDays = 0
+  let consecutiveNoonDays = 0
+  let consecutiveLateDays = 0
+
+  if (proposedTimeOfDay === 'night') {
+    consecutiveNightDays = countConsecutiveDays(
       employeeId,
-      previousDate,
+      proposedDate,
       shifts,
       categories,
+      ['night'],
     )
-  ) {
 
-    consecutiveNightDays++
-
-    previousDate =
-      addDays(
-        previousDate,
-        -1,
-      )
+    if (
+      consecutiveNightDays >
+      MAX_CONSECUTIVE_NIGHT_DAYS
+    ) {
+      reasons.push('CONSECUTIVE_NIGHT_LIMIT')
+    }
   }
 
-
-  // =========================================================
-  // Scan forward
-  // =========================================================
-
-  let nextDate =
-    addDays(
-      proposedDate,
-      1,
-    )
-
-
-  while (
-    hasNightOnDate(
+  if (proposedTimeOfDay === 'noon') {
+    consecutiveNoonDays = countConsecutiveDays(
       employeeId,
-      nextDate,
+      proposedDate,
       shifts,
       categories,
+      ['noon'],
     )
-  ) {
 
-    consecutiveNightDays++
-
-    nextDate =
-      addDays(
-        nextDate,
-        1,
-      )
+    if (
+      consecutiveNoonDays >
+      MAX_CONSECUTIVE_NOON_DAYS
+    ) {
+      reasons.push('CONSECUTIVE_NOON_LIMIT')
+    }
   }
 
+  if (
+    proposedTimeOfDay === 'night' ||
+    proposedTimeOfDay === 'noon'
+  ) {
+    consecutiveLateDays = countConsecutiveDays(
+      employeeId,
+      proposedDate,
+      shifts,
+      categories,
+      ['noon', 'night'],
+    )
+
+    if (
+      consecutiveLateDays >
+      MAX_CONSECUTIVE_LATE_DAYS
+    ) {
+      reasons.push('CONSECUTIVE_LATE_LIMIT')
+    }
+  }
 
   return {
-    allowed:
-      consecutiveNightDays <=
-      MAX_CONSECUTIVE_NIGHT_DAYS,
-
+    allowed: reasons.length === 0,
+    reasons,
     consecutiveNightDays,
+    consecutiveNoonDays,
+    consecutiveLateDays,
   }
 }
 
 
 /**
- * Validate an ALREADY-BUILT schedule.
- *
- * Useful for:
- *
- * - frontend validation
- * - optimizer safety
- * - manual shifts
+ * Backward compatibility with existing callers.
+ */
+export function checkNightStreakRule(
+  employeeId: number,
+  proposedDate: string,
+  proposedTimeOfDay: NormalTimeOfDay,
+  shifts: Shift[],
+  categories: ShiftCategory[],
+) {
+  const result = checkShiftStreakRule(
+    employeeId,
+    proposedDate,
+    proposedTimeOfDay,
+    shifts,
+    categories,
+  )
+
+  return {
+    allowed: !result.reasons.includes(
+      'CONSECUTIVE_NIGHT_LIMIT',
+    ),
+    consecutiveNightDays:
+      result.consecutiveNightDays,
+  }
+}
+
+
+/**
+ * Backward compatibility with existing validation.
  */
 export function hasNightStreakViolationAroundDate(
   employeeId: number,
@@ -229,93 +247,25 @@ export function hasNightStreakViolationAroundDate(
   shifts: Shift[],
   categories: ShiftCategory[],
 ): boolean {
-
-  /**
-   * If this date is not a Night day,
-   * there cannot be a Night streak centered here.
-   */
   if (
-    !hasNightOnDate(
+    !hasMatchingShiftOnDate(
       employeeId,
       date,
       shifts,
       categories,
+      ['night'],
     )
   ) {
     return false
   }
 
-
-  let consecutiveNightDays = 1
-
-
-  let previousDate =
-    addDays(
-      date,
-      -1,
-    )
-
-
-  while (
-    hasNightOnDate(
+  return (
+    countConsecutiveDays(
       employeeId,
-      previousDate,
+      date,
       shifts,
       categories,
-    )
-  ) {
-
-    consecutiveNightDays++
-
-    if (
-      consecutiveNightDays >
-      MAX_CONSECUTIVE_NIGHT_DAYS
-    ) {
-      return true
-    }
-
-
-    previousDate =
-      addDays(
-        previousDate,
-        -1,
-      )
-  }
-
-
-  let nextDate =
-    addDays(
-      date,
-      1,
-    )
-
-
-  while (
-    hasNightOnDate(
-      employeeId,
-      nextDate,
-      shifts,
-      categories,
-    )
-  ) {
-
-    consecutiveNightDays++
-
-    if (
-      consecutiveNightDays >
-      MAX_CONSECUTIVE_NIGHT_DAYS
-    ) {
-      return true
-    }
-
-
-    nextDate =
-      addDays(
-        nextDate,
-        1,
-      )
-  }
-
-
-  return false
+      ['night'],
+    ) > MAX_CONSECUTIVE_NIGHT_DAYS
+  )
 }

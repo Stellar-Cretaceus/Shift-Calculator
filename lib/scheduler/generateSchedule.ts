@@ -71,6 +71,12 @@ import {
   reduceNoonDoubleSequences,
 } from './optimization/noon-double-balance'
 
+import type {
+  GenerationStage,
+  SchedulerProgress,
+  SchedulerProgressCallback,
+} from './progress'
+
 /**
  * Everything generateSchedule() needs.
  *
@@ -121,6 +127,12 @@ export type GenerateScheduleInput = {
    * a particular generation exactly.
    */
   seed?: number
+
+  onProgress?: SchedulerProgressCallback
+
+  attempt?: number
+
+  totalAttempts?: number
 }
 
 
@@ -276,6 +288,41 @@ export function generateSchedule(
   input: GenerateScheduleInput,
 ): GenerateScheduleResult {
 
+  function reportProgress(
+    stage: GenerationStage,
+
+    details: Partial<
+      Pick<
+        SchedulerProgress,
+        | 'completedBlocks'
+        | 'totalBlocks'
+        | 'currentDate'
+        | 'currentUnfilledCount'
+      >
+    > = {},
+  ) {
+
+    input.onProgress?.({
+
+      stage,
+
+      attempt:
+        input.attempt ?? 1,
+
+      totalAttempts:
+        input.totalAttempts ?? 1,
+
+      ...details,
+
+    })
+  }
+
+
+  reportProgress('preparing')
+
+
+
+
   // =========================================================
   // STEP 1 — Create one seed for this entire generation
   // =========================================================
@@ -401,10 +448,22 @@ export function generateSchedule(
   let nextOpenShiftId =
     -1000000000
 
-  const resolvedLockedRoles:
-  ResolvedLockedRole[] = []
   
+  const resolvedLockedRoles:
+    ResolvedLockedRole[] = []
+
+
+  let completedBlocks = 0
+
+
+  reportProgress('filling-blocks', {
+    completedBlocks: 0,
+    totalBlocks: blocks.length,
+  })
+
+
   for (const block of blocks) {
+
 
     let state =
       createShiftBlockState(
@@ -530,11 +589,22 @@ export function generateSchedule(
       }
     }
 
+    completedBlocks++
+
+    reportProgress('filling-blocks', {
+      completedBlocks,
+      totalBlocks: blocks.length,
+      currentDate: block.date,
+    })
   }
 
   // =========================================================
   // STEP 6 — Try to repair remaining Open slots
   // =========================================================
+
+  reportProgress('repairing', {
+    currentUnfilledCount: unfilledShifts.length,
+  })
 
   const repairResult =
     repairUnfilledShifts(
@@ -573,6 +643,7 @@ export function generateSchedule(
     
   )
 
+  reportProgress('category-balance')
 
   rebalanceSchedule(
     context,
@@ -589,6 +660,7 @@ export function generateSchedule(
     input.endDate,
   )
 
+  reportProgress('workload-balance')
 
   balanceWorkingDays(
     context,
@@ -603,6 +675,7 @@ export function generateSchedule(
     input.endDate,
   )
 
+  reportProgress('double-shift-balance')
 
   balanceDoubleShiftClusters(
     context,
@@ -617,6 +690,7 @@ export function generateSchedule(
     input.endDate,
   )
 
+  reportProgress('double-shift-spacing')
 
   optimizeDoubleShiftSpacing(
     context,
@@ -631,10 +705,14 @@ export function generateSchedule(
     input.endDate,
   )
 
+  reportProgress('noon-double-balance')
+
   reduceNoonDoubleSequences(
     context,
     blocks,
   )
+
+  reportProgress('final-rebalance')
 
   // Final category-balance cleanup
   rebalanceSchedule(
@@ -654,6 +732,8 @@ export function generateSchedule(
   // =========================================================
   // STEP 8 — Return only newly generated shifts
   // =========================================================
+
+  reportProgress('finalizing')
 
   const generatedShifts =
     getGeneratedShifts(

@@ -313,6 +313,9 @@ export function resolveLockedRolesToBlock(
           state,
         )
 
+      // Resolving a role is not creating a new shift.
+      ruleContext.blockLockedDates = false
+
 
       // =====================================================
       // Use the NORMAL hard-rule system

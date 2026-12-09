@@ -42,7 +42,7 @@ import {
 } from '../rules/fatigue'
 
 import {
-  hasNightStreakViolationAroundDate,
+  checkShiftStreakRule,
 } from '../rules/night-streak'
 
 
@@ -171,13 +171,31 @@ Record<
       'This assignment creates a staff combination that cannot complete a valid pair.',
   },
 
+  
   CONSECUTIVE_NIGHT_LIMIT: {
     title:
       'Too many consecutive Night shifts',
 
     description:
-      'An employee cannot work Night shifts on more than three consecutive days.',
+      'An employee cannot work Night shifts on more than two consecutive days.',
   },
+
+  CONSECUTIVE_NOON_LIMIT: {
+    title:
+      'Too many consecutive Afternoon shifts',
+
+    description:
+      'An employee cannot work Afternoon shifts on more than three consecutive days.',
+  },
+
+  CONSECUTIVE_LATE_LIMIT: {
+    title:
+      'Too many consecutive Afternoon/Night shifts',
+
+    description:
+      'An employee cannot work Afternoon or Night shifts on more than five consecutive days.',
+  },
+
 
 }
 
@@ -404,46 +422,49 @@ export function validateSchedule(
         category,
     )
 
+    
     // =======================================================
-    // MAXIMUM CONSECUTIVE NIGHT DAYS
+    // CONSECUTIVE SHIFT LIMITS
     // =======================================================
 
-    if (
-      proposedTimeOfDay === 'night' &&
-      hasNightStreakViolationAroundDate(
-        employee.id,
-        shift.date,
-        schedule,
-        context.categories,
-      )
-    ) {
+    if (proposedTimeOfDay) {
 
-      const text =
-        VIOLATION_TEXT[
-          'CONSECUTIVE_NIGHT_LIMIT'
-        ]
-
-
-      violations.push({
-        shiftId:
-          shift.id,
-
-        employeeId:
+      const streakCheck =
+        checkShiftStreakRule(
           employee.id,
-
-        date:
           shift.date,
+          proposedTimeOfDay,
+          scheduleWithoutShift,
+          context.categories,
+        )
 
-        code:
-          'CONSECUTIVE_NIGHT_LIMIT',
+      for (const reason of streakCheck.reasons) {
 
-        title:
-          text.title,
+        const text =
+          VIOLATION_TEXT[reason]
 
-        description:
-          text.description,
-      })
+        violations.push({
+          shiftId:
+            shift.id,
+
+          employeeId:
+            employee.id,
+
+          date:
+            shift.date,
+
+          code:
+            reason,
+
+          title:
+            text.title,
+
+          description:
+            text.description,
+        })
+      }
     }
+
 
 
     if (proposedTimeOfDay) {
@@ -734,12 +755,14 @@ export function validateSchedule(
         temporaryContext,
         blockState,
       )
+    
 
 
     // =======================================================
     // Ask the REAL scheduler hard-rule checker
     // =======================================================
-
+    ruleContext.blockLockedDates = false
+    
     const check =
       canAssign(
         employee,
@@ -780,20 +803,32 @@ export function validateSchedule(
      *
      * Do not add duplicate messages.
      */
+    
     if (
-        reason ===
+      reason ===
         'DAILY_COMBINATION_VIOLATION' ||
-        reason ===
+
+      reason ===
         'CONSECUTIVE_NIGHT_LIMIT' ||
-        reason ===
+
+      reason ===
+        'CONSECUTIVE_NOON_LIMIT' ||
+
+      reason ===
+        'CONSECUTIVE_LATE_LIMIT' ||
+
+      reason ===
         'SHIFT_SEQUENCE_VIOLATION' ||
-        reason ===
+
+      reason ===
         'CONSECUTIVE_DOUBLE_SHIFT' ||
-        reason ===
+
+      reason ===
         'FATIGUE_REST_REQUIRED'
     ) {
-        continue
+      continue
     }
+
 
 
     const text =

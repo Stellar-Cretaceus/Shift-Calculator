@@ -162,13 +162,13 @@ export function isNormalSlotBlockedBySpecial(
 }
 
 
+
 /**
- * General helper used by canAssign().
+ * Any existing locked assignment blocks automatic
+ * generation for this employee on the entire date.
  *
- * It answers:
- *
- * "Does an existing locked/manual shift prevent
- * this employee from taking this normal slot?"
+ * During manual validation or locked-role resolution,
+ * retain the original slot-based conflict checks.
  */
 export function isBlockedByLockedShift(
   employeeId: number,
@@ -176,25 +176,26 @@ export function isBlockedByLockedShift(
   timeOfDay: NormalTimeOfDay,
   existingShifts: Shift[],
   categories: ShiftCategory[],
+  blockWholeDay: boolean = true,
 ): boolean {
-  /**
-   * Vacation blocks the whole day.
-   */
-  if (
-  hasLockedRestOnDate(
-    employeeId,
-    date,
-    existingShifts,
-    categories,
-  )
-) {
-  return true
-}
 
-  /**
-   * Special only blocks its occupied time slot.
-   */
-  if (
+  if (blockWholeDay) {
+    return existingShifts.some(
+      shift =>
+        shift.employeeId === employeeId &&
+        shift.date === date,
+    )
+  }
+
+  // Original conflict checks for manual validation.
+
+  return (
+    hasLockedRestOnDate(
+      employeeId,
+      date,
+      existingShifts,
+      categories,
+    ) ||
     isNormalSlotBlockedBySpecial(
       employeeId,
       date,
@@ -202,10 +203,7 @@ export function isBlockedByLockedShift(
       existingShifts,
       categories,
     )
-  ) {
-    return true
-  }
-
-  return false
+  )
 }
+
 
