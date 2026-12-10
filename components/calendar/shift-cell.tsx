@@ -61,6 +61,15 @@ type ShiftCellProps = {
     data: CategoryDragData,
     target: ShiftDropTarget,
   ) => void
+
+  isHintDestination?: boolean
+
+  hintShiftId?: number | null
+
+  hintConflictShiftIds?: Set<number>
+
+  isHintRejected?: boolean
+  showShiftOrigins?: boolean
 }
 
 
@@ -77,6 +86,11 @@ export function ShiftCell({
   dragDisabled = false,
   onShiftDrop,
   onCategoryDrop,
+  isHintDestination = false,
+  hintShiftId = null,
+  hintConflictShiftIds,
+  isHintRejected = false,
+  showShiftOrigins = false,
 }: ShiftCellProps) {
 
   const hasViolation =
@@ -258,7 +272,13 @@ export function ShiftCell({
           'ring-2 ring-inset ring-red-500 bg-red-500/10',
 
         isDragOver && !dragDisabled &&
-          'bg-blue-500/15 ring-2 ring-inset ring-blue-500'
+          'bg-blue-500/15 ring-2 ring-inset ring-blue-500',
+
+        isHintDestination && !isDragOver &&
+          'bg-emerald-500/10 outline outline-1 -outline-offset-1 outline-emerald-500/70',
+
+        isHintRejected && !isDragOver &&
+          'bg-red-500/5 outline outline-1 -outline-offset-1 outline-red-500/60',
       )}
 
       title={violationTooltip}
@@ -305,6 +325,13 @@ export function ShiftCell({
               isOpen={isOpen}
 
               dragDisabled={dragDisabled}
+
+              isHintSelected={shift.id === hintShiftId}
+
+              isHintConflict={
+                hintConflictShiftIds?.has(shift.id) ?? false
+              }
+              showShiftOrigins={showShiftOrigins}
             />
 
           ))}

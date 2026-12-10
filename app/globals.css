@@ -162,3 +162,27 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* ============================================
+   Hint conflict highlighting
+   ============================================ */
+
+@keyframes hint-conflict-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.hint-conflict-pulse {
+  animation: hint-conflict-pulse 0.8s ease-in-out 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint-conflict-pulse {
+    animation: none;
+  }
+}

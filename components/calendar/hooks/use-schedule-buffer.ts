@@ -87,6 +87,7 @@ export function useScheduleBuffer({
         {
           ...shift,
           id: temporaryId,
+          origin: 'manual',
         },
       ]
 
@@ -226,7 +227,7 @@ export function useScheduleBuffer({
 
 
       // Allocate unique temporary IDs.
-      const newShifts =
+      const newShifts: Shift[] =
         generated.map((shift, index) => ({
 
           ...shift,
@@ -235,6 +236,8 @@ export function useScheduleBuffer({
             lowestExistingId -
             index -
             1,
+
+          origin: 'generated',
 
         }))
 

@@ -39,6 +39,11 @@ type OpenShiftRowProps = {
     data: CategoryDragData,
     target: ShiftDropTarget,
   ) => void
+
+  hintShiftId: number | null
+
+  hintConflictShiftIds: Set<number>
+  showShiftOrigins?: boolean
 }
 
 
@@ -51,6 +56,9 @@ export function OpenShiftRow({
   dragDisabled = false,
   onShiftDrop,
   onCategoryDrop,
+  hintShiftId,
+  hintConflictShiftIds,
+  showShiftOrigins = false,
 }: OpenShiftRowProps) {
 
   const openShifts = shifts.filter(
@@ -119,6 +127,11 @@ export function OpenShiftRow({
           onShiftDrop={onShiftDrop}
 
           onCategoryDrop={onCategoryDrop}
+
+          hintShiftId={hintShiftId}
+
+          hintConflictShiftIds={hintConflictShiftIds}
+          showShiftOrigins={showShiftOrigins}
         />
 
       ))}

@@ -72,6 +72,26 @@ import {
   ShiftPalette,
 } from '@/components/calendar/shift-palette'
 
+import {
+  useShiftHint,
+} from '@/components/calendar/hooks/use-shift-hint'
+
+import {
+  ShiftHintResults,
+} from '@/components/calendar/shift-hint-results'
+
+import {
+  useDragAutoScroll,
+} from '@/components/calendar/hooks/use-drag-auto-scroll'
+
+import {
+  ShiftQuickActions,
+} from '@/components/calendar/shift-quick-actions'
+
+import {
+  ShiftOriginToggle,
+} from '@/components/calendar/shift-origin-toggle'
+
 
 export function CalendarView({
   startDate,
@@ -84,6 +104,7 @@ export function CalendarView({
   hasTemplates,
   holidays = [],
   onWorkspacePendingChange,
+  
 }: {
   startDate: string
   endDate: string
@@ -107,7 +128,7 @@ export function CalendarView({
   const [selectedYear, setSelectedYear] = useState(initialDateObj.getFullYear() || 2026)
   const [selectedMonth, setSelectedMonth] = useState(initialDateObj.getMonth() || 0)
 
-  
+  const [showShiftOrigins, setShowShiftOrigins] = useState(false)
 
   // hook declaration
   const {
@@ -171,29 +192,109 @@ export function CalendarView({
     isSaving ||
     isGenerating
 
-  
+  useDragAutoScroll(isWorkspacePending)
   
   const {
-
     handleShiftDrop,
-
     handleCategoryDrop,
-
   } = useShiftDrag({
-
     shifts: bufferedShifts,
-
     categories,
-
     disabled: isWorkspacePending,
-
     updateShiftLocal,
-
     addShiftLocal,
 
   })
 
+  const {
+    selectedShift: hintShift,
+    hintResult,
+    hintError,
+    isAnalysing: isAnalysingHint,
+    selectHintShift,
+    clearHint,
+    activeFilter,
+    setActiveFilter,
+  } = useShiftHint({
 
+    shifts: bufferedShifts,
+    categories,
+    startDate,
+    endDate,
+    disabled: isWorkspacePending,
+
+  })
+
+
+  const hintCategory =
+    categories.find(
+      category => category.id === hintShift?.categoryId,
+    )
+
+
+  const hintRole =
+    roles.find(
+      role => role.id === hintShift?.roleId,
+    )
+
+
+  const selectedHintLabel = hintShift
+    ? [
+        hintRole?.name,
+        hintCategory?.name ?? 'Shift',
+      ]
+        .filter(Boolean)
+        .join(': ') +
+      ` · ${hintShift.date}`
+    : null
+
+  const hintDestinationKeys = new Set(
+    activeFilter === 'possible'
+      ? hintResult?.destinations.map(
+          destination =>
+            `${destination.employeeId}:${destination.date}`,
+        ) ?? []
+      : [],
+  )
+
+
+  const hintConflictShiftIds = new Set<number>()
+
+  const hintRejectedCellKeys = new Set<string>()
+
+
+  if (
+    hintResult &&
+    activeFilter &&
+    activeFilter !== 'possible'
+  ) {
+
+    for (const rejection of hintResult.rejections) {
+
+      const detail = rejection.details.find(
+
+        item => item.reason === activeFilter,
+
+      )
+
+      if (!detail) {
+        continue
+      }
+
+      hintRejectedCellKeys.add(
+
+        `${rejection.employeeId}:${rejection.date}`,
+
+      )
+
+
+      for (const shiftId of detail.relatedShiftIds) {
+
+        hintConflictShiftIds.add(shiftId)
+
+      }
+    }
+  }
 
 
   useEffect(() => {
@@ -357,6 +458,12 @@ export function CalendarView({
     }
   }
 
+  function handleDeleteShift(shiftId: number) {
+    if (isWorkspacePending) {
+      return
+    }
+    removeShiftLocal(shiftId)
+  }
 
   return (
     <div className="flex flex-col gap-4 relative">
@@ -412,137 +519,171 @@ export function CalendarView({
       
       
       <ScheduleStatus
-
         isDirty={isDirty}
-
         onCancelGeneration={cancelGeneration}
-
         isValidating={isValidating}
-
         violationCount={violationCount}
-
         validationError={validationError}
-
         isGenerating={isGenerating}
-
         generationError={generationError}
-
         generationProgress={generationProgress}
-
         generationMessage={generationMessage}
-
         elapsedSeconds={elapsedSeconds}
-
       />
 
       
+      <div className="relative flex flex-col gap-2">
       
-      <ShiftPalette
-        categories={categories}
-        locations={locations}
-        roles={roles}
-        disabled={isWorkspacePending}
-        onDeleteShift={shiftId => {
-          if (isWorkspacePending) {
-            return
+        <div data-drag-scroll-ignore
+          className="
+          sticky top-2 z-40
+          rounded-lg
+          bg-card
+          shadow-md
+        ">
+          <ShiftPalette
+            categories={categories}
+            locations={locations}
+            roles={roles}
+            disabled={isWorkspacePending}
+            onDeleteShift={handleDeleteShift}
+            selectedHintLabel={selectedHintLabel}
+            onSelectHintShift={selectHintShift}
+            onClearHint={clearHint}
+            isAnalysingHint={isAnalysingHint}
+          />
+        </div>
+
+        <ShiftOriginToggle
+          enabled={showShiftOrigins}
+          onChange={setShowShiftOrigins}
+        />
+
+              
+        {hintError && (
+          <div className="
+            text-xs text-destructive
+          ">
+            {hintError}
+          </div>
+
+        )}
+
+        {hintResult && (
+
+          <ShiftHintResults
+            result={hintResult}
+            activeFilter={activeFilter}
+            onFilterChange={setActiveFilter}
+          />
+
+        )}
+
+      
+      
+        {/* Main schedule spreadsheet */}
+        <ScheduleMatrix
+          employees={sortedEmployees}
+          dates={activeMonthDaysSequence}
+          shifts={bufferedShifts}
+          categories={categories}
+          roles={roles}
+          holidays={holidays}
+          violations={scheduleViolations}
+          draggingEmployeeId={
+            draggingEmployeeId
           }
-          removeShiftLocal(shiftId)
-        }}
-
-      />
-
-
-      
-      {/* Main schedule spreadsheet */}
-      <ScheduleMatrix
-        employees={sortedEmployees}
-
-        dates={activeMonthDaysSequence}
-
-        shifts={bufferedShifts}
-
-        categories={categories}
-
-        roles={roles}
-
-        holidays={holidays}
-
-        violations={scheduleViolations}
-
-        draggingEmployeeId={
-          draggingEmployeeId
-        }
-
         
-        onDateClick={date => {
-
-          if (isWorkspacePending) {
-            return
-          }
-
-          setActiveModalDate(date)
-          setActiveModalEmployeeId(null)
-        }}
-
-        onEmployeeCellClick={(
-          employeeId,
-          date,
-        ) => {
-
-          if (isWorkspacePending) {
-            return
-          }
-
-          setActiveModalDate(date)
-          setActiveModalEmployeeId(employeeId)
-        }}
-
-        onOpenCellClick={date => {
-
-          if (isWorkspacePending) {
-            return
-          }
-
-          setActiveModalDate(date)
-          setActiveModalEmployeeId('open')
-        }}
-
-
-
-        onEmployeeDragStart={employeeId => {
-          if (isWorkspacePending) {
-            return
-          }
-
-          handleEmployeeDragStart(employeeId)
-        }}
-
-        onEmployeeDragEnd={handleEmployeeDragEnd}
-
-      
-        onEmployeeDrop={(employeeId, position) => {
-
-          if (isWorkspacePending) {
-            return
-          }
-
-          handleEmployeeDrop(
+          onDateClick={date => {
+            if (isWorkspacePending) {
+              return
+            }
+            setActiveModalDate(date)
+            setActiveModalEmployeeId(null)
+          }}
+          onEmployeeCellClick={(
             employeeId,
-            position,
-          )
+            date,
+          ) => {
+            if (isWorkspacePending) {
+              return
+            }
+            setActiveModalDate(date)
+            setActiveModalEmployeeId(employeeId)
+          }}
+          onOpenCellClick={date => {
+            if (isWorkspacePending) {
+              return
+            }
+            setActiveModalDate(date)
+            setActiveModalEmployeeId('open')
+          }}
+          onEmployeeDragStart={employeeId => {
+            if (isWorkspacePending) {
+              return
+            }
+            handleEmployeeDragStart(employeeId)
+          }}
+          onEmployeeDragEnd={handleEmployeeDragEnd}
+          onEmployeeDrop={(employeeId, position) => {
+            if (isWorkspacePending) {
+              return
+            }
+            handleEmployeeDrop(
+              employeeId,
+              position,
+            )
+          }}
+          dragDisabled={isWorkspacePending}
+          onShiftDrop={handleShiftDrop}
+          onCategoryDrop={handleCategoryDrop}
+          hintDestinationKeys={hintDestinationKeys}
+          hintShiftId={hintShift?.id ?? null}
+          hintConflictShiftIds={hintConflictShiftIds}
+          hintRejectedCellKeys={hintRejectedCellKeys} 
+          showShiftOrigins={showShiftOrigins}
+        />
 
-        }}
 
-        dragDisabled={isWorkspacePending}
+        {/* Bottom quick actions */}
+        <div data-drag-scroll-ignore className="
+          sticky bottom-2 z-30
+          flex flex-col gap-2
+          rounded-lg border
+          bg-card/95 p-2
+          shadow-md
+          backdrop-blur-sm
+        ">
+          <ShiftQuickActions
+            disabled={isWorkspacePending}
+            selectedHintLabel={selectedHintLabel}
+            isAnalysingHint={isAnalysingHint}
+            onSelectHintShift={selectHintShift}
+            onClearHint={clearHint}
+            onDeleteShift={handleDeleteShift}
+          />
+            {hintError && (
+              <div className="text-xs text-destructive">
+                {hintError}
+              </div>
+            )}
 
-        onShiftDrop={handleShiftDrop}
+            {hintResult && (
+              <div className="
+                max-h-24
+                overflow-y-auto
+              ">
+                <ShiftHintResults
+                  result={hintResult}
+                  activeFilter={activeFilter}
+                  onFilterChange={setActiveFilter}
+                />
+              </div>
+            )}
+        </div>
 
-        onCategoryDrop={handleCategoryDrop}
-
-        
-      />
-
-      
+      </div>
+    
       {/* Monthly schedule statistics */}
       <ScheduleStatistics
         employees={sortedEmployees}

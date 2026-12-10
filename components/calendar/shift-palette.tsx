@@ -18,8 +18,10 @@ import {
 } from './utils/shift-drag-data'
 
 import {
-  ShiftTrashBin,
-} from './shift-trash-bin'
+  ShiftQuickActions,
+} from './shift-quick-actions'
+
+
 
 
 type ShiftPaletteProps = {
@@ -36,6 +38,16 @@ type ShiftPaletteProps = {
     shiftId: number,
   ) => void
 
+
+  selectedHintLabel: string | null
+
+  onSelectHintShift: (
+    shiftId: number,
+  ) => void
+
+  onClearHint: () => void
+
+  isAnalysingHint?: boolean
 }
 
 
@@ -51,6 +63,13 @@ export function ShiftPalette({
 
   onDeleteShift,
 
+  selectedHintLabel,
+
+  onSelectHintShift,
+
+  onClearHint,
+
+  isAnalysingHint = false,
 }: ShiftPaletteProps) {
 
 
@@ -343,10 +362,18 @@ export function ShiftPalette({
 
           </div>
 
-          <ShiftTrashBin
-            disabled={disabled}
-            onDeleteShift={onDeleteShift}
-          />
+          
+          <div className="flex flex-wrap items-center gap-2">
+            <ShiftQuickActions
+              disabled={disabled}
+              selectedHintLabel={selectedHintLabel}
+              isAnalysingHint={isAnalysingHint}
+              onSelectHintShift={onSelectHintShift}
+              onClearHint={onClearHint}
+              onDeleteShift={onDeleteShift}
+            />
+          </div>
+
 
       </div>
 

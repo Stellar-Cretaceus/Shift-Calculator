@@ -56,6 +56,7 @@ export type Shift = {
   employeeId: number | null
   date: string
   categoryId: number
+  origin?: ShiftOrigin
 }
 
 export type ShiftCategoryType = 'regular' | 'special' | 'vacation' | 'off';
@@ -98,3 +99,8 @@ export const ROLE_COLORS = [
   '#db2777', // pink
   '#4b5563', // gray
 ] as const
+
+export type ShiftOrigin =
+  | 'saved'
+  | 'manual'
+  | 'generated'

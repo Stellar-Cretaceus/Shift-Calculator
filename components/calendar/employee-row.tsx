@@ -74,6 +74,15 @@ type EmployeeRowProps = {
   ) => void
 
   draggingEmployeeId: number | null
+
+  hintDestinationKeys: Set<string>
+
+  hintShiftId: number | null
+
+  hintConflictShiftIds: Set<number>
+
+  hintRejectedCellKeys: Set<string>
+  showShiftOrigins?: boolean
 }
 
 
@@ -94,6 +103,11 @@ export function EmployeeRow({
   onShiftDrop,
   onCategoryDrop,
   draggingEmployeeId,
+  hintDestinationKeys,
+  hintShiftId,
+  hintConflictShiftIds,
+  hintRejectedCellKeys,
+  showShiftOrigins = false,
 }: EmployeeRowProps) {
 
   const employeeShifts = shifts.filter(
@@ -306,6 +320,22 @@ export function EmployeeRow({
           dragDisabled={dragDisabled}
           onShiftDrop={onShiftDrop}
           onCategoryDrop={onCategoryDrop}
+          isHintDestination={
+            hintDestinationKeys.has(
+              `${employee.id}:${date}`,
+            )
+          }
+
+          hintShiftId={hintShiftId}
+
+          hintConflictShiftIds={hintConflictShiftIds}
+
+          isHintRejected={
+            hintRejectedCellKeys.has(
+              `${employee.id}:${date}`,
+            )
+          }
+          showShiftOrigins={showShiftOrigins}
         />
 
       ))}

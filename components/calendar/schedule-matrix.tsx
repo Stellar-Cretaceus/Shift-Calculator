@@ -95,6 +95,15 @@ type ScheduleMatrixProps = {
     data: CategoryDragData,
     target: ShiftDropTarget,
   ) => void
+
+  hintDestinationKeys: Set<string>
+
+  hintShiftId: number | null
+
+  hintConflictShiftIds: Set<number>
+
+  hintRejectedCellKeys: Set<string>
+  showShiftOrigins?: boolean
 }
 
 
@@ -120,6 +129,12 @@ export function ScheduleMatrix({
 
   onShiftDrop,
   onCategoryDrop,
+
+  hintDestinationKeys,
+  hintShiftId,
+  hintConflictShiftIds,
+  hintRejectedCellKeys,
+  showShiftOrigins = false,
 }: ScheduleMatrixProps) {
 
   const holidayDates = new Set(
@@ -150,7 +165,10 @@ export function ScheduleMatrix({
       shadow-sm bg-card
     ">
 
-      <div className="w-full overflow-x-auto">
+      <div
+        data-calendar-scroll
+        className="w-full overflow-x-auto"
+      >
 
         <table className="
           w-full border-collapse
@@ -271,6 +289,11 @@ export function ScheduleMatrix({
 
                 draggingEmployeeId={draggingEmployeeId}
 
+                hintDestinationKeys={hintDestinationKeys}
+                hintShiftId={hintShiftId}
+                hintConflictShiftIds={hintConflictShiftIds}
+                hintRejectedCellKeys={hintRejectedCellKeys}
+                showShiftOrigins={showShiftOrigins}
               />
 
             ))}
@@ -293,6 +316,9 @@ export function ScheduleMatrix({
 
               onShiftDrop={onShiftDrop}
               onCategoryDrop={onCategoryDrop}
+              hintShiftId={hintShiftId}
+              hintConflictShiftIds={hintConflictShiftIds}
+              showShiftOrigins={showShiftOrigins}
             />
 
           </tbody>

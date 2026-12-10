@@ -51,6 +51,10 @@ import {
   validateSchedule,
 } from '@/lib/scheduler/validation/validateSchedule'
 
+import {
+  findShiftDestinations,
+} from '@/lib/scheduler/hints/findShiftDestinations'
+
 
 
 
@@ -302,6 +306,146 @@ export async function validateBufferedRange(
     violations,
   }
 }
+
+
+export async function analyseShiftHint(
+
+  startDateStr: string,
+
+  endDateStr: string,
+
+  bufferedShifts: Shift[],
+
+  shiftId: number,
+
+) {
+
+
+  const selectedShift =
+    bufferedShifts.find(
+      shift => shift.id === shiftId,
+    )
+
+
+  if (!selectedShift) {
+
+    throw new Error(
+      'Selected shift was not found in the workspace.',
+    )
+
+  }
+
+
+  if (
+    selectedShift.date < startDateStr ||
+    selectedShift.date > endDateStr
+  ) {
+
+    throw new Error(
+      'Selected shift is outside the schedule range.',
+    )
+
+  }
+
+
+  const {
+
+    templates,
+
+    schedulerEmployees,
+
+    schedulerTitles,
+
+    schedulerCategories,
+
+    workingShifts,
+
+    lockedShifts,
+
+    holidayDates,
+
+    pairRoles,
+
+  } = await prepareSchedulerData(
+
+    startDateStr,
+
+    endDateStr,
+
+    bufferedShifts,
+
+  )
+
+
+  const context = createSchedulerContext({
+
+    employees: schedulerEmployees,
+
+    titles: schedulerTitles,
+
+    categories: schedulerCategories,
+
+    existingShifts: workingShifts,
+
+    lockedShifts,
+
+    holidayDates,
+
+    pairRoles,
+
+    random: () => 0.5,
+
+    seed: 0,
+
+  })
+
+
+  // Only build requirements for the selected date.
+
+  const blocks = buildRequirements(
+
+    templates,
+
+    [selectedShift.date],
+
+  )
+
+
+  const startedAt = performance.now()
+
+
+  const result = findShiftDestinations({
+
+    shift: selectedShift,
+
+    context,
+
+    blocks,
+
+  })
+
+
+  console.log('[shift-hint]', {
+
+    shiftId,
+
+    evaluated: result.evaluatedCount,
+
+    possible: result.destinations.length,
+
+    rejected: result.rejections.length,
+
+    elapsedMs: Math.round(
+      performance.now() - startedAt,
+    ),
+
+  })
+
+
+  return result
+
+}
+
 
 export async function commitBufferedShifts(
   startDateStr: string,
