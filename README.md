@@ -1,13 +1,13 @@
 # Constraint-based Workforce Scheduling System (Shift Calculator)
 
-> **Status: Alpha**  
+> **Status: Alpha (Dedicated for limited user)**  
 > Shift Calculator is currently in active development. Core scheduling, validation, manual editing, and optimization features are functional, but some features, configuration options, and scheduling rules are still limited or tailored to the current use case.
 
 **Shift Calculator** is a web-based employee shift scheduling system designed to reduce the amount of manual work required to create monthly staff schedules.
 
 Instead of simply distributing shifts randomly, the scheduler considers employee roles, titles/ranks, availability, existing assignments, staffing requirements, compatibility rules, workload restrictions, and scheduling fairness before assigning employees.
 
-The project was originally developed around a real healthcare-service scheduling workflow, where creating a monthly roster manually can take several hours and involves many interacting staffing rules.
+The project was originally developed around a real healthcare-service scheduling workflow, where creating a monthly roster manually can take several hours and involves many interacting staffing rules. In the future, this can developed into universal shift scheduler suitable for general user to work with.
 
 
 ---
@@ -57,8 +57,9 @@ Examples include:
 - Invalid same-day shift combinations are rejected.
 - **Night → Morning on the following day is not allowed.**
 - **Two consecutive double-shift days are not allowed.**
-- **Four or more consecutive Night-shift days are not allowed.**
-  - Maximum allowed consecutive Night days: **3**
+- **Two or more consecutive Night-shift days are not allowed.**
+  - Maximum allowed consecutive Night days: **2**
+  - Maximum allowed consecutive Noon days: **3**
 - Continuous-work/fatigue limits require employees to receive rest after excessive work streaks.
 
 The rule engine is centralized so that generation, schedule repair, optimization, and manual schedule validation use the same legality checks.
@@ -87,11 +88,6 @@ Day 2: Morning + Noon
 These patterns are allowed when necessary, but the optimizer attempts to reduce their occurrence when a safe alternative exists.
 
 The final category-balancing stage is intentionally given high priority so that improving one comfort metric does not significantly damage overall Morning / Noon / Night fairness.
-
----
-
-> 📷 **IMAGE PLACEHOLDER — Scheduling Rules**  
-> Suggested image: Employee/title compatibility settings, availability configuration, or an example validation warning.
 
 ---
 
@@ -274,7 +270,7 @@ The scheduler converts these rules into individual staffing requirements that ne
 
 ---
 
-## 2. Load Existing and Fixed Assignments
+## 2. Load Fixed Assignments
 
 Before automatically assigning anyone, the scheduler loads assignments that already exist.
 
@@ -324,7 +320,7 @@ Mandatory status still does **not** override hard scheduling rules.
 
 ---
 
-## 5. Find Legal Candidates
+## 5. Find Avaible Candidates
 
 For every remaining position, the scheduler first checks which employees are legally allowed to fill it.
 
@@ -349,7 +345,7 @@ An employee who violates a hard rule is removed from consideration before scorin
 
 ---
 
-## 6. Score Candidates
+## 6. Score and Assign Suitable Candidates
 
 Legal candidates are ranked using scheduling preferences.
 
@@ -444,6 +440,10 @@ Provides a more traditional roster-style view where employees and dates can be c
 
 This view is useful for inspecting an individual employee's monthly workload and shift pattern.
 
+Employee rows can be reordered by dragging employee names within the spreadsheet matrix through the 3-lines buttons.
+
+The preferred display order is stored locally in the browser, allowing users to arrange employees according to their preferred roster layout without modifying employee records.
+
 ---
 
 <img width="1861" height="787" alt="main_scheduler_matrix" src="https://github.com/user-attachments/assets/f6d5ab31-83ca-4712-b6c1-1753b9328fd8" />
@@ -465,6 +465,12 @@ The scheduler:
 6. Returns the resulting roster for review.
 
 Generation does not immediately mean that every requested slot is guaranteed to be filled. Impossible assignments may remain marked as **Open**.
+
+During generation, the application displays the current scheduling stage, generation attempt, progress, and elapsed time.
+
+Schedule generation runs using a server-side worker thread with streamed progress updates.
+
+Users can cancel an ongoing generation, while conflicting workspace interactions are restricted during processing.
 
 ---
 
@@ -490,6 +496,8 @@ Discards unsaved workspace changes and returns to the previously stored schedule
 
 ---
 
+
+
 ### Clear Dates
 
 Removes schedule assignments from the selected scheduling range.
@@ -501,6 +509,71 @@ This is useful when rebuilding a month from scratch.
 ### Download Excel (.xlsx)
 
 Exports the current schedule into an Excel workbook for external use, printing, sharing, or further editing.
+
+---
+
+### Shift Palette and Drag-and-Drop
+
+The Shift Palette provides draggable shift categories for creating assignments directly within the spreadsheet matrix.
+
+Users can select a location and role before dragging a shift category into the desired employee and date cell.
+
+Existing shifts can also be dragged between cells to change their assigned employee or date.
+
+The interface supports automatic scrolling and custom drag previews to make editing larger schedules more convenient.
+
+All changes remain in the workspace buffer and are subject to schedule validation.
+
+---
+
+### Shift Origin Indicator
+
+The **Show shift origins** toggle allows users to distinguish between assignments based on their origin within the current workspace.
+
+- Generated: Shifts created by the automatic scheduling engine.
+- Manual: Shifts created or modified manually, indicated by a yellow underline.
+- Saved: Previously stored shifts, indicated by a grey underline.
+
+This helps users identify manually prepared assignments and differentiate them from automatically generated results during schedule review.
+
+---
+
+
+### Hint (Shift Assignment Diagnostics)
+
+The **Drop for hint** area helps users investigate how an existing or Open shift can be reassigned without regenerating the entire schedule.
+
+Users can drag a shift from the spreadsheet matrix into the lightbulb area. The hint engine evaluates alternative employees against the current buffered schedule while preserving the selected shift's date, location, category, and role.
+
+The results show:
+
+- Possible moves, with eligible employee cells highlighted in the matrix.
+- Rejection reasons and the number of affected candidates.
+- Related conflicting shifts that can be visually highlighted.
+- A message when no valid direct assignment is found.
+
+Hints currently support regular shifts with a defined time slot and role that match a configured staffing requirement.
+
+The analysis considers direct reassignments only, keeping other assignments unchanged. It does not automatically modify the schedule.
+
+> 📷 **IMAGE PLACEHOLDER — Shift Hint**
+> Suggested image: Possible destinations or highlighted conflicts after analysing an Open shift.
+
+---
+
+### Trash Bin (Drag-to-delete)
+
+The **Drop to delete** area allows users to remove individual shifts by dragging their shift badges from the spreadsheet matrix into the trash bin.
+
+The trash bin provides visual feedback when a shift is dragged over it.
+
+Deleted shifts are removed from the current workspace buffer rather than immediately deleted from the stored schedule.
+
+Users can review their changes before selecting **Save Changes**, or use **Reset Buffer** to discard unsaved changes.
+
+> 📷 **IMAGE PLACEHOLDER — Shift Trash Bin**
+> Suggested image: A shift being dragged over the trash bin.
+
 
 ---
 
@@ -721,25 +794,6 @@ This keeps legality checking separate from fairness scoring and post-generation 
 
 ---
 
-# Beta Limitations
-
-Shift Calculator is currently a **Beta project**.
-
-The current version is usable for testing and the original scheduling workflow, but several limitations remain.
-
-- Some scheduling behavior is still tailored to the current healthcare use case.
-- Some configuration options are not yet fully generalized.
-- Automatic generation uses heuristic search rather than mathematical proof of an optimal schedule.
-- Different valid generations may produce slightly different schedules.
-- A required position may remain Open if no legal assignment can be found.
-- Extremely constrained staffing configurations may require manual adjustment.
-- User interface and configuration structure may change during continued development.
-- The generated roster should still be reviewed by the responsible scheduler/manager before use.
-
-The application is intended as a **scheduling assistance tool**, not as a replacement for organizational staffing policies, labor regulations, or professional workforce judgment.
-
----
-
 # Planned Improvements
 
 Potential future improvements include:
@@ -755,30 +809,6 @@ Potential future improvements include:
 - Improved mobile usability
 - Additional export/reporting options
 
----
-
-# Development
-
-Clone the repository:
-
-```bash
-git clone https://github.com/Stellar-Cretaceus/Shift-Calculator.git
-cd Shift-Calculator
-```
-
-Install dependencies:
-
-```bash
-npm install
-```
-
-Run the development server:
-
-```bash
-npm run dev
-```
-
-Additional environment/database configuration may be required depending on the deployment setup.
 
 ---
 
