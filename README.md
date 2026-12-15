@@ -12,7 +12,8 @@ The project was originally developed around a real healthcare-service scheduling
 
 ---
 
-<img width="1861" height="787" alt="main_scheduler_matrix" src="https://github.com/user-attachments/assets/d4ff637c-4c47-429c-bcf3-2d7d18656238" />
+<img width="1854" height="819" alt="Capture" src="https://github.com/user-attachments/assets/e5c165d9-313c-49e0-ae24-c239446ef8a8" />
+
 
 
 ---
@@ -172,13 +173,19 @@ Night
 Night
 Night
 ```
+<img width="217" height="98" alt="image" src="https://github.com/user-attachments/assets/f559095d-a0df-4d34-ad44-ab4aa0d306ef" />
+
 
 or:
 
 ```text
 Noon
+Noon
 Morning + Noon
+Noon
 ```
+<img width="233" height="101" alt="image" src="https://github.com/user-attachments/assets/586f2c1b-64f7-4b25-b4e4-ac9e7e509448" />
+
 
 or:
 
@@ -186,6 +193,8 @@ or:
 Double Shift
 Double Shift
 ```
+<img width="127" height="99" alt="image" src="https://github.com/user-attachments/assets/dca06803-2e43-4837-8f55-0cfa68f87ef5" />
+
 
 Even if the required headcount is technically filled, these schedules may be invalid, unnecessarily exhausting, or inappropriate for the workplace.
 
@@ -207,38 +216,8 @@ It is not simply random assignment.
 
 At a high level, the process looks like this:
 
-```text
-Load Employees, Titles, Rules and Existing Shifts
-                    ↓
-Build Required Shift Slots
-                    ↓
-Load Fixed / Manual / Locked Assignments
-                    ↓
-Resolve Roles for Existing Fixed Shifts
-                    ↓
-Assign Mandatory Employees
-                    ↓
-Search for Legal Candidates
-                    ↓
-Score and Assign Candidates
-                    ↓
-Repair Remaining Open Slots
-                    ↓
-Optimize Workload and Shift Distribution
-                    ↓
-Reduce Uncomfortable Shift Patterns
-                    ↓
-Final Morning / Noon / Night Rebalancing
-                    ↓
-Validate the Result
-                    ↓
-User Reviews and Saves the Schedule
-```
+<img width="1366" height="644" alt="TsumuNatsu Artboard" src="https://github.com/user-attachments/assets/42164574-f68d-411d-907e-ee83f0c8be4c" />
 
----
-
-> 📷 **DIAGRAM PLACEHOLDER — Scheduler Flow**  
-> A more detailed scheduler architecture / flowchart will be added here later.
 
 ---
 
