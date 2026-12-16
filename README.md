@@ -200,11 +200,13 @@ Even if the required headcount is technically filled, these schedules may be inv
 
 Shift Calculator evaluates candidate employees against these constraints before assignment and then performs additional optimization passes to improve workload distribution, shift balance, and overall schedule quality.
 
-> 📷 **IMAGE PLACEHOLDER — Compatibility Matrix**  
-> Suggested image: Title/rank compatibility configuration showing which staff groups may or may not work together.
 
-> 📷 **IMAGE PLACEHOLDER — Valid vs Invalid Pairing Example**  
-> Suggested image: A generated shift showing compatible staff, or a validation warning caused by an incompatible pairing.
+Valid Pairing Example
+<img width="104" height="48" alt="image" src="https://github.com/user-attachments/assets/3b0ef57b-4aa8-48bb-b33c-8e88f52975a4" />
+
+Invalid Pairing Example (With Warning Marks)
+<img width="211" height="54" alt="image" src="https://github.com/user-attachments/assets/d26196d7-11fc-4db1-86be-98decc07e1b7" />
+
 
 ---
 
@@ -402,13 +404,12 @@ Invalid assignments can therefore be corrected before the final schedule is save
 ## Schedule Page
 
 The Schedule page is the main workspace for creating and reviewing monthly rosters.
-
-> 📷 **IMAGE PLACEHOLDER — Schedule Page**  
-> Suggested image: Full monthly schedule with several generated shifts.
+<img width="1854" height="819" alt="Capture" src="https://github.com/user-attachments/assets/e5c165d9-313c-49e0-ae24-c239446ef8a8" />
 
 ### Month / Year Selection
 
 Users can switch between schedule months and years to review or manage different scheduling periods.
+<img width="344" height="97" alt="image" src="https://github.com/user-attachments/assets/47f7b33e-d149-4b3d-a6bd-b3ca0184dd4f" />
 
 
 ---
@@ -425,12 +426,14 @@ The preferred display order is stored locally in the browser, allowing users to 
 
 ---
 
-<img width="1861" height="787" alt="main_scheduler_matrix" src="https://github.com/user-attachments/assets/f6d5ab31-83ca-4712-b6c1-1753b9328fd8" />
+<img width="1825" height="678" alt="Capture" src="https://github.com/user-attachments/assets/59172f63-cff5-4a12-89d0-c97e3c617fe2" />
+
 
 
 ---
 
 ### Auto-generate
+<img width="138" height="47" alt="image" src="https://github.com/user-attachments/assets/133f514e-9196-4ced-a88e-0c517a632496" />
 
 **Auto-generate** runs the scheduling engine for the selected period.
 
@@ -446,10 +449,46 @@ The scheduler:
 Generation does not immediately mean that every requested slot is guaranteed to be filled. Impossible assignments may remain marked as **Open**.
 
 During generation, the application displays the current scheduling stage, generation attempt, progress, and elapsed time.
+<img width="1813" height="280" alt="image" src="https://github.com/user-attachments/assets/255aa71a-2b97-4591-97ff-825410ca3d52" />
 
 Schedule generation runs using a server-side worker thread with streamed progress updates.
 
 Users can cancel an ongoing generation, while conflicting workspace interactions are restricted during processing.
+<img width="162" height="40" alt="image" src="https://github.com/user-attachments/assets/0bea4cd5-b4b5-4629-8d8e-938f86f8942d" />
+
+---
+
+### Save Changes
+<img width="135" height="41" alt="image" src="https://github.com/user-attachments/assets/4c5160da-fce8-4d0f-95e8-94c5e5eac08a" />
+
+Commits the currently reviewed buffered schedule.
+
+Schedule validation is performed so that known hard-rule violations can be identified before committing the final roster.
+
+---
+
+### Reset Buffer
+<img width="126" height="45" alt="image" src="https://github.com/user-attachments/assets/480fb373-15a5-4a14-8cfb-ae835b5254bc" />
+
+Discards unsaved workspace changes and returns to the previously stored schedule.
+
+---
+
+
+
+### Clear Dates
+<img width="113" height="39" alt="image" src="https://github.com/user-attachments/assets/cd79faa1-2280-4bbc-8c1a-438c48b7509d" />
+
+Removes schedule assignments from the selected scheduling range.
+
+This is useful when rebuilding a month from scratch.
+
+---
+
+### Download Excel (.xlsx)
+<img width="159" height="47" alt="image" src="https://github.com/user-attachments/assets/4440f8b0-c94b-4ae9-aad6-1b39a933fe4d" />
+
+Exports the current schedule into an Excel workbook for external use, printing, sharing, or further editing.
 
 ---
 
@@ -461,37 +500,8 @@ Manual changes are placed into the current workspace buffer before being permane
 
 ---
 
-### Save Changes
-
-Commits the currently reviewed buffered schedule.
-
-Schedule validation is performed so that known hard-rule violations can be identified before committing the final roster.
-
----
-
-### Reset Buffer
-
-Discards unsaved workspace changes and returns to the previously stored schedule.
-
----
-
-
-
-### Clear Dates
-
-Removes schedule assignments from the selected scheduling range.
-
-This is useful when rebuilding a month from scratch.
-
----
-
-### Download Excel (.xlsx)
-
-Exports the current schedule into an Excel workbook for external use, printing, sharing, or further editing.
-
----
-
 ### Shift Palette and Drag-and-Drop
+<img width="707" height="109" alt="image" src="https://github.com/user-attachments/assets/98126d00-577a-4b2d-bb52-fd0a57770593" />
 
 The Shift Palette provides draggable shift categories for creating assignments directly within the spreadsheet matrix.
 
@@ -506,12 +516,16 @@ All changes remain in the workspace buffer and are subject to schedule validatio
 ---
 
 ### Shift Origin Indicator
+<img width="318" height="39" alt="image" src="https://github.com/user-attachments/assets/a13b1de0-19de-405b-83b4-9e6bb93a9bfe" />
 
 The **Show shift origins** toggle allows users to distinguish between assignments based on their origin within the current workspace.
 
 - Generated: Shifts created by the automatic scheduling engine.
+<img width="47" height="39" alt="image" src="https://github.com/user-attachments/assets/73b205d9-3ca2-4a7f-b090-e93cd336de85" />
 - Manual: Shifts created or modified manually, indicated by a yellow underline.
+<img width="53" height="43" alt="image" src="https://github.com/user-attachments/assets/790973cd-d832-44bf-b4c5-927079c6e606" />
 - Saved: Previously stored shifts, indicated by a grey underline.
+<img width="49" height="41" alt="image" src="https://github.com/user-attachments/assets/39e6075b-94d6-455c-b8df-55a77039582f" />
 
 This helps users identify manually prepared assignments and differentiate them from automatically generated results during schedule review.
 
@@ -519,28 +533,34 @@ This helps users identify manually prepared assignments and differentiate them f
 
 
 ### Hint (Shift Assignment Diagnostics)
-
+<img width="134" height="42" alt="image" src="https://github.com/user-attachments/assets/9ba29370-e08b-4d26-9550-1a46dcf16f6b" />
 The **Drop for hint** area helps users investigate how an existing or Open shift can be reassigned without regenerating the entire schedule.
 
 Users can drag a shift from the spreadsheet matrix into the lightbulb area. The hint engine evaluates alternative employees against the current buffered schedule while preserving the selected shift's date, location, category, and role.
 
 The results show:
+<img width="1092" height="65" alt="image" src="https://github.com/user-attachments/assets/a4271176-8f87-4c18-8c00-b69709989747" />
+
 
 - Possible moves, with eligible employee cells highlighted in the matrix.
+<img width="64" height="59" alt="image" src="https://github.com/user-attachments/assets/f89226ae-2f8f-4a00-851e-a2b902a109e2" />
 - Rejection reasons and the number of affected candidates.
+<img width="952" height="39" alt="image" src="https://github.com/user-attachments/assets/3dd3a54d-8495-4b53-8c02-99d3da1c6420" />
 - Related conflicting shifts that can be visually highlighted.
+<img width="71" height="59" alt="image" src="https://github.com/user-attachments/assets/30ff9417-3a7b-41d0-ace0-2af735658e6c" />
 - A message when no valid direct assignment is found.
+<img width="260" height="55" alt="image" src="https://github.com/user-attachments/assets/b9326e32-8266-44d5-81ab-ac8a7316d5c0" />
+
 
 Hints currently support regular shifts with a defined time slot and role that match a configured staffing requirement.
 
 The analysis considers direct reassignments only, keeping other assignments unchanged. It does not automatically modify the schedule.
 
-> 📷 **IMAGE PLACEHOLDER — Shift Hint**
-> Suggested image: Possible destinations or highlighted conflicts after analysing an Open shift.
 
 ---
 
 ### Trash Bin (Drag-to-delete)
+<img width="144" height="43" alt="image" src="https://github.com/user-attachments/assets/041b514a-27d1-4a29-a480-817d00858597" />
 
 The **Drop to delete** area allows users to remove individual shifts by dragging their shift badges from the spreadsheet matrix into the trash bin.
 
@@ -549,9 +569,6 @@ The trash bin provides visual feedback when a shift is dragged over it.
 Deleted shifts are removed from the current workspace buffer rather than immediately deleted from the stored schedule.
 
 Users can review their changes before selecting **Save Changes**, or use **Reset Buffer** to discard unsaved changes.
-
-> 📷 **IMAGE PLACEHOLDER — Shift Trash Bin**
-> Suggested image: A shift being dragged over the trash bin.
 
 
 ---
@@ -802,19 +819,6 @@ The goal is not to remove human control from scheduling.
 The goal is to make the computer handle the repetitive search and validation work so that the person responsible for the roster can focus on the decisions that actually require human judgment.
 
 ---
-
-## Screenshots
-
-<img width="1861" height="787" alt="main_scheduler_matrix" src="https://github.com/user-attachments/assets/3901f95e-e1a3-4c2b-91b5-3e414c3c183a" />
-
-
-<img width="1114" height="767" alt="Emolyee_Titles" src="https://github.com/user-attachments/assets/c326a8b9-8364-400e-a934-19fd16bf0ab2" />
-
-
-<img width="1254" height="826" alt="Shift_Rules" src="https://github.com/user-attachments/assets/fef292a1-67f3-468d-8fbd-4c92d3a5a0cf" />
-
-
-<img width="1063" height="779" alt="staff_page" src="https://github.com/user-attachments/assets/daa530f5-f537-4221-b7d5-29c889bbf96d" />
 
 
 > 📷 **IMAGE PLACEHOLDER — Validation Warning**
