@@ -813,9 +813,3 @@ The goal is to make the computer handle the repetitive search and validation wor
 
 ---
 
-
-> 📷 **IMAGE PLACEHOLDER — Validation Warning**
-
-> 📷 **IMAGE PLACEHOLDER — Generated Schedule / Analytics**
-
----
