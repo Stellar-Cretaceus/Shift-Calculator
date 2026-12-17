@@ -201,10 +201,10 @@ Even if the required headcount is technically filled, these schedules may be inv
 Shift Calculator evaluates candidate employees against these constraints before assignment and then performs additional optimization passes to improve workload distribution, shift balance, and overall schedule quality.
 
 
-Valid Pairing Example
+Valid Pairing Example   
 <img width="104" height="48" alt="image" src="https://github.com/user-attachments/assets/3b0ef57b-4aa8-48bb-b33c-8e88f52975a4" />
 
-Invalid Pairing Example (With Warning Marks)
+Invalid Pairing Example (With Warning Marks)   
 <img width="211" height="54" alt="image" src="https://github.com/user-attachments/assets/d26196d7-11fc-4db1-86be-98decc07e1b7" />
 
 
@@ -453,7 +453,7 @@ During generation, the application displays the current scheduling stage, genera
 
 Schedule generation runs using a server-side worker thread with streamed progress updates.
 
-Users can cancel an ongoing generation, while conflicting workspace interactions are restricted during processing.
+Users can cancel an ongoing generation, while conflicting workspace interactions are restricted during processing.   
 <img width="162" height="40" alt="image" src="https://github.com/user-attachments/assets/0bea4cd5-b4b5-4629-8d8e-938f86f8942d" />
 
 ---
@@ -520,12 +520,9 @@ All changes remain in the workspace buffer and are subject to schedule validatio
 
 The **Show shift origins** toggle allows users to distinguish between assignments based on their origin within the current workspace.
 
-- Generated: Shifts created by the automatic scheduling engine.
-<img width="47" height="39" alt="image" src="https://github.com/user-attachments/assets/73b205d9-3ca2-4a7f-b090-e93cd336de85" />
-- Manual: Shifts created or modified manually, indicated by a yellow underline.
-<img width="53" height="43" alt="image" src="https://github.com/user-attachments/assets/790973cd-d832-44bf-b4c5-927079c6e606" />
-- Saved: Previously stored shifts, indicated by a grey underline.
-<img width="49" height="41" alt="image" src="https://github.com/user-attachments/assets/39e6075b-94d6-455c-b8df-55a77039582f" />
+- Generated: Shifts created by the automatic scheduling engine. <img width="47" height="39" alt="image" src="https://github.com/user-attachments/assets/73b205d9-3ca2-4a7f-b090-e93cd336de85" />
+- Manual: Shifts created or modified manually, indicated by a yellow underline. <img width="53" height="43" alt="image" src="https://github.com/user-attachments/assets/790973cd-d832-44bf-b4c5-927079c6e606" />
+- Saved: Previously stored shifts, indicated by a grey underline. <img width="49" height="41" alt="image" src="https://github.com/user-attachments/assets/39e6075b-94d6-455c-b8df-55a77039582f" />
 
 This helps users identify manually prepared assignments and differentiate them from automatically generated results during schedule review.
 
@@ -542,14 +539,10 @@ The results show:
 <img width="1092" height="65" alt="image" src="https://github.com/user-attachments/assets/a4271176-8f87-4c18-8c00-b69709989747" />
 
 
-- Possible moves, with eligible employee cells highlighted in the matrix.
-<img width="64" height="59" alt="image" src="https://github.com/user-attachments/assets/f89226ae-2f8f-4a00-851e-a2b902a109e2" />
-- Rejection reasons and the number of affected candidates.
-<img width="952" height="39" alt="image" src="https://github.com/user-attachments/assets/3dd3a54d-8495-4b53-8c02-99d3da1c6420" />
-- Related conflicting shifts that can be visually highlighted.
-<img width="71" height="59" alt="image" src="https://github.com/user-attachments/assets/30ff9417-3a7b-41d0-ace0-2af735658e6c" />
-- A message when no valid direct assignment is found.
-<img width="260" height="55" alt="image" src="https://github.com/user-attachments/assets/b9326e32-8266-44d5-81ab-ac8a7316d5c0" />
+- Possible moves, with eligible employee cells highlighted in the matrix. <img width="64" height="59" alt="image" src="https://github.com/user-attachments/assets/f89226ae-2f8f-4a00-851e-a2b902a109e2" />
+- Rejection reasons and the number of affected candidates. <img width="952" height="39" alt="image" src="https://github.com/user-attachments/assets/3dd3a54d-8495-4b53-8c02-99d3da1c6420" />
+- Related conflicting shifts that can be visually highlighted. <img width="71" height="59" alt="image" src="https://github.com/user-attachments/assets/30ff9417-3a7b-41d0-ace0-2af735658e6c" />
+- A message when no valid direct assignment is found. <img width="260" height="55" alt="image" src="https://github.com/user-attachments/assets/b9326e32-8266-44d5-81ab-ac8a7316d5c0" />
 
 
 Hints currently support regular shifts with a defined time slot and role that match a configured staffing requirement.
